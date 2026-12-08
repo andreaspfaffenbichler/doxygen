@@ -24,6 +24,7 @@
 #include <stdint.h>
 // forward declare yyscan_t to improve type safety
 #define YY_TYPEDEF_YY_SCANNER_T
+#define yyguts_t doctokenizerYYguts_t
 struct yyguts_t;
 typedef yyguts_t *yyscan_t;
 }
@@ -211,6 +212,7 @@ VFILEMASK {FILECHARS}("."+{FILECHARS})*
 FILEMASK  {VFILEMASK}|{HFILEMASK}
 LINKMASK  [^ \t\n\r\\@<&${}]+("("[^\n)]*")")?({BLANK}*("const"|"volatile"){BLANK}+)?
 VERBATIM  "verbatim"{BLANK}*
+SPCMD0    {CMD}(f[(){}$\[\]])
 SPCMD1    {CMD}([a-z_A-Z][a-z_A-Z0-9]*|{VERBATIM}|"--"|"---")
 SPCMD2    {CMD}[\\@<>&$#%~".+=|!?-]
 SPCMD3    {CMD}_form#[0-9]+
@@ -530,6 +532,7 @@ SHOWDATE ([0-9]{4}"-"[0-9]{1,2}"-"[0-9]{1,2})?({WS}*[0-9]{1,2}":"[0-9]{1,2}(":"[
                        }
 <St_Para>"\\ilinebr"   {
                        }
+<St_Para>{SPCMD0}      |
 <St_Para>{SPCMD1}      |
 <St_Para>{SPCMD2}      |
 <St_Para>{SPCMD5}      |
@@ -1030,6 +1033,7 @@ SHOWDATE ([0-9]{4}"-"[0-9]{1,2}"-"[0-9]{1,2})?({WS}*[0-9]{1,2}":"[0-9]{1,2}(":"[
                          unput_string(yytext,yyleng);
                          return Token::make_TK_NONE();
                        }
+<St_TitleN>{SPCMD0}    |
 <St_TitleN>{SPCMD1}    |
 <St_TitleN>{SPCMD2}    { /* special command */
                          yyextra->token.name = yytext+1;
@@ -1066,6 +1070,7 @@ SHOWDATE ([0-9]{4}"-"[0-9]{1,2}"-"[0-9]{1,2})?({WS}*[0-9]{1,2}":"[0-9]{1,2}(":"[
                          unput_string(yytext,yyleng);
                          return Token::make_TK_NONE();
                        }
+<St_TitleQ>{SPCMD0}    |
 <St_TitleQ>{SPCMD1}    |
 <St_TitleQ>{SPCMD2}    { /* special command */
                          yyextra->token.name = yytext+1;
@@ -1244,6 +1249,7 @@ SHOWDATE ([0-9]{4}"-"[0-9]{1,2}"-"[0-9]{1,2})?({WS}*[0-9]{1,2}":"[0-9]{1,2}(":"[
                          handleHtmlTag(yyscanner,yytext);
                          return Token::make_TK_HTMLTAG();
                        }
+<St_Ref2>{SPCMD0}    |
 <St_Ref2>{SPCMD1}      |
 <St_Ref2>{SPCMD2}      { /* special command */
                          yyextra->token.name = yytext+1;

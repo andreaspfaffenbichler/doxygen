@@ -981,7 +981,14 @@ void GroupDefImpl::writeGroupGraph(OutputList &ol)
       ol.disable(OutputType::Man);
       //ol.startParagraph();
       ol.startGroupCollaboration();
-      ol.parseText(theTranslator->trCollaborationDiagram(m_title));
+      ol.generateDoc(docFile(),
+                     docLine(),
+                     this,
+                     nullptr,
+                     theTranslator->trCollaborationDiagram(m_title),
+                     DocOptions()
+                     .setSingleLine(true)
+                     .setAutolinkSupport(false));
       ol.endGroupCollaboration(graph);
       //ol.endParagraph();
       ol.popGeneratorState();
@@ -1152,7 +1159,12 @@ void GroupDefImpl::writePageDocumentation(OutputList &ol)
           (si=SectionManager::instance().find(pd->name()))!=nullptr)
       {
         ol.startSection(si->label(),si->title(),SectionType::Subsection);
-        ol.docify(si->title());
+        ol.generateDoc(pd->docFile(),
+                       pd->docLine(),
+                       pd,
+                       nullptr,
+                       si->title(),
+                       DocOptions().setSingleLine(true).setAutolinkSupport(false));
         ol.endSection(si->label(),SectionType::Subsection);
       }
       ol.startTextBlock();

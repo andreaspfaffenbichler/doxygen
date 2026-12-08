@@ -24,6 +24,7 @@
 #include "filedef.h"
 #include "groupdef.h"
 #include "language.h"
+#include "md5hash.h"
 #include "membergroup.h"
 #include "message.h"
 #include "moduledef.h"
@@ -333,6 +334,13 @@ void MemberList::writePlainDeclarations(OutputList &ol, bool inGroup,
 
   ol.pushGeneratorState();
 
+  const Definition *page=nullptr;
+  if (cd) page=cd;
+  else if (nd) page=nd;
+  else if (fd) page=fd;
+  else if (mod) page=mod;
+  else if (gd) page=gd;
+
   bool first=true;
   for (const auto &md : m_members)
   {
@@ -380,8 +388,9 @@ void MemberList::writePlainDeclarations(OutputList &ol, bool inGroup,
               bool detailsLinkable = md->hasDetailedDescription();
               if (!detailsLinkable)
               {
-                ol.startDoxyAnchor(md->getOutputFileBase(),DString(),md->anchor(),md->name(),DString());
-                ol.addLabel(md->getOutputFileBase(),md->anchor());
+                DString cfname = page ? page->getOutputFileBase() : md->getOutputFileBase();
+                ol.startDoxyAnchor(cfname,DString(),md->anchor(),md->name(),DString());
+                ol.addLabel(cfname,md->anchor());
               }
               if (md->isSliceLocal())
               {
@@ -411,7 +420,8 @@ void MemberList::writePlainDeclarations(OutputList &ol, bool inGroup,
               md->writeEnumDeclaration(ol,cd,nd,fd,gd,mod);
               if (!detailsLinkable)
               {
-                ol.endDoxyAnchor(md->getOutputFileBase(),md->anchor());
+                DString cfname = page ? page->getOutputFileBase() : md->getOutputFileBase();
+                ol.endDoxyAnchor(cfname,md->anchor());
               }
               ol.endMemberItem(OutputGenerator::MemberItemType::Normal);
               if (!md->briefDescription().empty() && Config_getBool(BRIEF_MEMBER_DESC))
@@ -545,7 +555,9 @@ void MemberList::writeDeclarations(OutputList &ol,
       }
       else
       {
-        ol.startMemberHeader(m_listType.toLabel());
+        DString anchor = m_listType.toLabel();
+        if (m_listType.isMemberGroup()) anchor += "-" + md5str(title.view());
+        ol.startMemberHeader(anchor);
       }
       ol.parseText(title);
       if (showInline)

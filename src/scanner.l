@@ -20,6 +20,7 @@
 #include <stdint.h>
 // forward declare yyscan_t to improve typesafety
 #define YY_TYPEDEF_YY_SCANNER_T
+#define yyguts_t scannerYYguts_t
 struct yyguts_t;
 typedef yyguts_t *yyscan_t;
 }
@@ -1352,6 +1353,18 @@ NONLopt [^\n]*
 <FindMembers>{B}*"explicit"{BN}+        { if (yyextra->insideJava) REJECT;
                                           yyextra->current->spec.setExplicit(true);
                                           lineCount(yyscanner);
+                                        }
+<FindMembers>{B}*"explicit"{BN}*"("{BN}*"false"{BN}*")"  { // C++20 explicit(false) is not explicit
+                                          if (yyextra->insideJava) REJECT;
+                                          lineCount(yyscanner);
+                                        }
+<FindMembers>{B}*"explicit"{BN}*"("     { // C++20 conditionally explicit: explicit(expression)
+                                          if (yyextra->insideJava) REJECT;
+                                          yyextra->current->spec.setExplicit(true);
+                                          lineCount(yyscanner);
+                                          yyextra->lastSkipRoundContext = YY_START;
+                                          yyextra->roundCount=0;
+                                          BEGIN(SkipRound);
                                         }
 <FindMembers>{B}*"local"{BN}+           { if (yyextra->insideJava || yyextra->insideCpp) REJECT;
                                           yyextra->current->spec.setLocal(true);

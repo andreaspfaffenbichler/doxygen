@@ -5094,6 +5094,17 @@ static void resolveTemplateInstanceInType(const Entry *root,const Definition *sc
   ttype.stripPrefix("typedef ");
   if (size_t ti=ttype.find('<'); ti!=DString::npos)
   {
+    // The template parameters of an enclosing template, like A<T> inside
+    // 'template<typename T> struct A<T>::B', do not name an instance. Adding one would make
+    // the members of A<T>::B end up in the instance instead of in A::B (see issue #11216)
+    DString templSpec = ttype.mid(ti);
+    for (const Entry *e=root; e; e=e->parent())
+    {
+      for (const ArgumentList &al : e->tArgLists)
+      {
+        if (templSpec==tempArgListToString(al,root->lang,false)) return;
+      }
+    }
     DString templateClassName = ttype.left(ti);
     SymbolResolver resolver(root->fileDef());
     ClassDefMutable *baseClass = resolver.resolveClassMutable(scope ? scope : Doxygen::globalScope,
@@ -5105,7 +5116,7 @@ static void resolveTemplateInstanceInType(const Entry *root,const Definition *sc
       TemplateNameMap templateNames = getTemplateArgumentsInName(tl,templateClassName.str());
       findTemplateInstanceRelation(root,md->getOuterScope(),
           baseClass,
-          ttype.mid(ti),
+          templSpec,
           templateNames,
           baseClass->isArtificial());
     }
@@ -6736,6 +6747,40 @@ static void addMemberFunction(const Entry *root,
     bool strictProtoMatching = Config_getBool(STRICT_PROTO_MATCHING);
     if (!strictProtoMatching)
     {
+      if (root->lang==SrcLangExt::Cpp && !root->section.isMemberDoc() &&
+          root->tArgLists.empty() && candidates>1 && !ecd)
+      {
+        MemberDefMutable *partialMatch=nullptr;
+        FileDef *fd=root->fileDef();
+        NamespaceDef *nd=namespaceName.empty() ? nullptr : getResolvedNamespace(namespaceName);
+        const ClassDef *targetClass=findClassDefinition(fd,nd,scopeName);
+        for (const auto &candidate : *mn)
+        {
+          MemberDefMutable *md=toMemberDefMutable(candidate.get());
+          if (!md || !md->getClassDef()) continue;
+          const ClassDef *candidateClass=md->getClassDef();
+          if (candidateClass!=targetClass &&
+              !(targetClass==nullptr && stripAnonymousNamespaceScope(candidateClass->name())==scopeName)) continue;
+          if (!md->templateArguments().empty() || !candidateClass->getTemplateParameterLists().empty()) continue;
+          ArgumentList argList=md->argumentList();
+          if (matchArguments2(candidateClass,md->getFileDef(),md->typeString(),&argList,
+                              candidateClass,fd,root->type,&root->argList,
+                              true,root->lang,true))
+          {
+            if (partialMatch)
+            {
+              partialMatch=nullptr;
+              break;
+            }
+            partialMatch=md;
+          }
+        }
+        if (partialMatch)
+        {
+          addMemberDocs(root,partialMatch,funcDecl,nullptr,overloaded,spec);
+          return;
+        }
+      }
       if (candidates==1 && ucd && umd)
       {
         // we didn't find an actual match on argument lists, but there is only 1 member with this
@@ -7483,7 +7528,17 @@ static void findMember(const Entry *root,
             auto mmd = toMemberDefMutable(md.get());
 
             // also insert the member as an alias in the parent's scope, so it can be referenced also without cd's scope
-            insertMemberAlias(cd->getOuterScope(),md.get());
+            // for \relatesalso the function is also documented in its own scope, so do not
+            // add an alias to that same scope as well, as this would list the function twice
+            const Definition *outerScope = cd->getOuterScope();
+            bool sameScopeAsFunction = root->relatesType==RelatesType::Duplicate &&
+                                       outerScope && root->parent() && root->parent()->section.isNamespace() &&
+                                       outerScope->definitionType()==Definition::TypeNamespace &&
+                                       outerScope->name()==root->parent()->name;
+            if (!sameScopeAsFunction)
+            {
+              insertMemberAlias(cd->getOuterScope(),md.get());
+            }
 
             // we still have the problem that
             // MemberDef::writeDocumentation() in memberdef.cpp
@@ -7801,6 +7856,100 @@ static void findMemberDocumentation(const Entry *root)
       findMemberDocumentation(e.get());
     }
   }
+}
+
+//----------------------------------------------------------------------
+
+static void findFieldDocumentation(const Entry *root)
+{
+  if (!root->fieldDocs.empty())
+  {
+    ClassDef *cd = nullptr;
+    if ((root->section.isCompound() || root->section.isCompoundDoc()) && !root->name.empty())
+    {
+      DString name = stripTemplateSpecifiersFromScope(root->name);
+      if (root->parent() && root->parent()->section.isScope() &&
+          !root->parent()->name.empty() && !leftScopeMatch(root->parent()->name,name))
+      {
+        name.prepend(root->parent()->name+"::");
+      }
+      cd = getClass(name);
+    }
+    for (const auto &fieldDoc : root->fieldDocs)
+    {
+      DString fieldName = fieldDoc.name;
+      size_t separator = fieldName.rfind("::");
+      const ClassDef *fieldClass = cd;
+      if (root->section.isFieldDoc() && separator==DString::npos)
+      {
+        warn_doc_error(fieldDoc.file,fieldDoc.line,"\\field '{}' needs a qualified name outside class, struct or union documentation",fieldDoc.name);
+        continue;
+      }
+      if (separator!=DString::npos)
+      {
+        DString scope = fieldName.left(separator);
+        fieldName = fieldName.mid(separator+2);
+        const ClassDef *target = nullptr;
+        if (scope.left(2)=="::")
+        {
+          target = getClass(scope.mid(2));
+        }
+        else
+        {
+          SymbolResolver resolver(root->fileDef());
+          const Definition *context = cd ? cd->getOuterScope() : Doxygen::globalScope;
+          if (!cd && root->parent() && root->parent()->section.isScope())
+          {
+            const DString &parentName = root->parent()->name;
+            if (const ClassDef *parentClass = getClass(parentName)) context = parentClass;
+            else if (const NamespaceDef *parentNamespace = getResolvedNamespace(parentName)) context = parentNamespace;
+          }
+          target = resolver.resolveClass(context,scope,true,true);
+        }
+        if (root->section.isFieldDoc())
+        {
+          fieldClass = target;
+        }
+        else if (target!=cd)
+        {
+          if (cd)
+            warn_doc_error(fieldDoc.file,fieldDoc.line,"\\field '{}' does not name an eligible variable of {}",fieldDoc.name,cd->name());
+          else
+            warn_doc_error(fieldDoc.file,fieldDoc.line,"\\field is only supported in documentation for a class, struct or union");
+          continue;
+        }
+      }
+      if (!fieldClass || (fieldClass->compoundType()!=ClassDef::Struct &&
+                          fieldClass->compoundType()!=ClassDef::Union &&
+                          fieldClass->compoundType()!=ClassDef::Class))
+      {
+        warn_doc_error(fieldDoc.file,fieldDoc.line,"\\field '{}' does not name an eligible class, struct or union variable",fieldDoc.name);
+        continue;
+      }
+      MemberDefMutable *field = nullptr;
+      if (MemberName *members = Doxygen::memberNameLinkedMap->find(fieldName))
+      {
+        for (const auto &member : *members)
+        {
+          if (member->getClassDef()==fieldClass && member->isVariable() &&
+              (fieldClass->compoundType()==ClassDef::Class || !member->isStatic()))
+          {
+            field = toMemberDefMutable(member.get());
+            break;
+          }
+        }
+      }
+      if (field)
+      {
+        field->setDocumentation(fieldDoc.doc,fieldDoc.file,fieldDoc.line);
+      }
+      else
+      {
+        warn_doc_error(fieldDoc.file,fieldDoc.line,"\\field '{}' does not name an eligible variable of {}",fieldDoc.name,fieldClass->name());
+      }
+    }
+  }
+  for (const auto &entry : root->children()) findFieldDocumentation(entry.get());
 }
 
 //----------------------------------------------------------------------
@@ -8977,7 +9126,11 @@ static void generateFileSources()
         {
           if (processedFiles.find(fd->absFilePath().str())==processedFiles.end()) // not yet processed
           {
-            if (fd->getLanguage()==SrcLangExt::Cpp) // C/C++ file, use clang parser
+            if (fd->isReference())
+            {
+              processedFiles.insert(fd->absFilePath().str());
+            }
+            else if (fd->getLanguage()==SrcLangExt::Cpp) // C/C++ file, use clang parser
             {
               auto clangParser = ClangParser::instance()->createTUParser(fd.get());
               clangParser->parse();
@@ -13218,6 +13371,7 @@ void parseInput()
   g_s.begin("Searching for member function documentation...\n");
   findObjCMethodDefinitions(root.get());
   findMemberDocumentation(root.get()); // may introduce new members !
+  findFieldDocumentation(root.get());
   findUsingDeclImports(root.get()); // may introduce new members !
   g_usingClassMap.clear();
   transferRelatedFunctionDocumentation();
