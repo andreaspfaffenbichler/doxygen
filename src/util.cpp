@@ -25,6 +25,8 @@
 #include <ctime>
 #include <mutex>
 #include <unordered_set>
+#include <sstream>
+#include <iomanip>
 
 // other includes (sorted)
 #include "arguments.h"
