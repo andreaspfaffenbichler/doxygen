@@ -22,10 +22,10 @@
 
 namespace CompilerExplorer
 {
-DString urlFor(const DString& godboltClientStateTemplateName, const DString& fragmentRaw, const DString& extension);
-bool canEmbed(const DString &godboltClientStateTemplateName);
-DString embedUrlFor(const DString& godboltClientStateTemplateName, const DString& fragmentRaw, const DString& extension);
-DString linkHtml(const DString& godboltClientStateTemplateName, const DString& fragmentRaw, const DString& extension);
+DString urlFor(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+bool    canEmbed(const DString &godboltClientStateTemplateName);
+DString embedUrlFor(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
+DString linkHtml(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
 DString linkIFrame(const DString &godboltClientStateTemplateName, const DString &fragmentRaw, const DString &extension);
 
 enum class Bridge
@@ -43,8 +43,8 @@ struct Params
 using Options = std::optional<Params>;
 Options scanOptions(const std::string &input);
 Options scanOptions(const StringVector &input);
-DString asDoxygenOption(const DString& pure);
+DString asDoxygenOption(const DString &pure);
 
-}
+} // namespace CompilerExplorer
 
 #endif

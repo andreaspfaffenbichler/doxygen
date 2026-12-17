@@ -135,7 +135,7 @@ json ClientStateTemplateFor(const DString &godboltClientStateTemplateName, const
   for (const auto &dir : inputDirs)
   {
     FileInfo fi(dir);
-    auto path = fi.absFilePath();
+    auto     path = fi.absFilePath();
     if (Config_getBool(RECURSIVE))
       for (const auto &entry : fs::recursive_directory_iterator(path))
       {
@@ -416,7 +416,7 @@ namespace
 static const std::string iframe = "iframe";
 static const std::string link   = "link";
 
-Params interpretOne(const std::string &value)
+Params                   interpretOne(const std::string &value)
 {
   if (value == iframe)
     return { Bridge::iframe, "compiler_explorer" };
