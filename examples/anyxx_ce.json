@@ -3,7 +3,7 @@
     {
       "id": 1,
       "language": "c++",
-      "source": "$$godbolt$$",
+      "source": "",
       "compilers": [],
       "executors": [
         {
