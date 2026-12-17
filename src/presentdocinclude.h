@@ -38,7 +38,7 @@ void presentDocInclude(
   OutputCodeList                  &ci,
   const DString                   &text,
   const DString                   &extension,
-  const CompilerExplorer::Options &compiler_explorer,
+  const CompilerExplorer::Options &compilerExplorer,
   const DocIncludeParseFunction   &parseCode,
   tagContent                       tag = tagContent::Yes);
 

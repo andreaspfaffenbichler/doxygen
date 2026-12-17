@@ -26,14 +26,14 @@ void presentDocInclude(
   OutputCodeList                  &ci,
   const DString                   &text,
   const DString                   &extension,
-  const CompilerExplorer::Options &compiler_explorer,
+  const CompilerExplorer::Options &compilerExplorer,
   const DocIncludeParseFunction   &parseCode,
   tagContent                       tag)
 {
-  if (compiler_explorer)
+  if (compilerExplorer)
   {
-    auto clientState = compiler_explorer->clientState;
-    if (compiler_explorer->bridge == CompilerExplorer::Bridge::iframe && CompilerExplorer::canEmbed(clientState))
+    auto clientState = compilerExplorer->clientState;
+    if (compilerExplorer->bridge == CompilerExplorer::Bridge::iframe && CompilerExplorer::canEmbed(clientState))
     {
       OutputCodeList dummy;
       parseCode(dummy);
