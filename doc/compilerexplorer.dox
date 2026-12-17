@@ -1,8 +1,6 @@
 /******************************************************************************
  *
- *
- *
- * Copyright (C) 1997-2015 by Dimitri van Heesch.
+ * Copyright (C) 1997-2026 by Dimitri van Heesch.
  *
  * Permission to use, copy, modify, and distribute this software and its
  * documentation under the terms of the GNU General Public License is hereby
@@ -218,7 +216,7 @@ To counter this problem, \a Doxygen provides the \ref cmdexample, \ref cmdinclud
 - \ref cmdinclude and 
 - \ref cmdsnippet 
 commands. 
-You can apply to these commands also the option <em>compiler_explorer[=param|{param[;param]]</em> to enable the <em>CompilerExplorer Bridge</em>. 
+You can apply to these commands also the option <em>compiler_explorer[=param|{param[;param]}]</em> to enable the <em>CompilerExplorer Bridge</em>. 
 
 \htmlonly
 Go to the <a href="markdown.html">next</a> section or return to the
