@@ -4011,7 +4011,7 @@ void DocPara::handleInclude(const DString &cmdName,DocInclude::Type t)
   bool isBlock = false;
   bool trimLeft = false;
   bool localScope = false;
-  CompilerExplorer::Options godboltOptions;
+  CompilerExplorer::Options compilerExplorerOptions;
   bool stripCodeComments = Config_getBool(STRIP_CODE_COMMENTS);
   if (tok.is(TokenRetval::TK_WORD) && parser()->context.token->name=="{")
   {
@@ -4042,7 +4042,7 @@ void DocPara::handleInclude(const DString &cmdName,DocInclude::Type t)
       else if (t==DocInclude::Snippet)     t = DocInclude::SnippetWithLines;
       else if (t==DocInclude::DontInclude) t = DocInclude::DontIncWithLines;
     }
-    godboltOptions = CompilerExplorer::scanOptions(optList);
+    compilerExplorerOptions = CompilerExplorer::scanOptions(optList);
     tok=parser()->tokenizer.lex();
     if (!tok.is(TokenRetval::TK_WHITESPACE))
     {
@@ -4111,7 +4111,7 @@ void DocPara::handleInclude(const DString &cmdName,DocInclude::Type t)
                                 stripCodeComments,
                                 parser()->context.isExample,
                                 parser()->context.exampleName,
-                                blockId,isBlock,trimLeft,godboltOptions);
+                                blockId,isBlock,trimLeft,compilerExplorerOptions);
   children().get_last<DocInclude>()->parse();
 }
 
@@ -4187,7 +4187,7 @@ Token DocPara::handleStartCode()
   AUTO_TRACE();
   Token retval = parser()->tokenizer.lex();
   StringVector optList=split(parser()->context.token->name.str(),",");
-  auto [lang, godboltOptions] = scanOptions(optList);
+  auto [lang, compilerExplorerOptions] = scanOptions(optList);
   if (parser()->context.xmlComment)
   {
     parser()->context.token->verb = substitute(substitute(parser()->context.token->verb,"&lt;","<"),"&gt;",">");
@@ -4205,7 +4205,7 @@ Token DocPara::handleStartCode()
                                  DocVerbatim::Code,
                                  parser()->context.isExample,
                                  parser()->context.exampleName,
-                                 false,lang, godboltOptions);
+                                 false,lang, compilerExplorerOptions);
   if (retval.is_any_of(TokenRetval::TK_NONE,TokenRetval::TK_EOF))
   {
     warn_doc_error(parser()->context.fileName,parser()->tokenizer.getLineNr(),"code section ended without end marker");

@@ -320,7 +320,7 @@ void XmlDocVisitor::operator()(const DocVerbatim &s)
           m_t << " filename=\"" << lang << "\">";
       else
           m_t << ">";
-      presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.godboltOptions(), 
+      presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.compilerExplorerOptions(), 
         [&langExt, &lang, &s, this](OutputCodeList &ci)
         { 
           getCodeParser(lang).parseCode(m_ci,s.context(),s.text(),langExt,
@@ -420,7 +420,7 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
          m_t << "<programlisting filename=\"" << inc.file() << "\">";
          FileInfo cfi( inc.file().str() );
          auto fd = createFileDef( cfi.dirPath(), cfi.fileName());
-        presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(), 
+        presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(), 
           [langExt, &fd, &inc, this](OutputCodeList &ci)
           { 
             getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
@@ -438,7 +438,7 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
       break;
     case DocInclude::Include:
       m_t << "<programlisting filename=\"" << inc.file() << "\">";
-      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(), 
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(), 
         [langExt, &inc, this](OutputCodeList &ci)
         { 
           getCodeParser(inc.extension()).parseCode(m_ci,inc.context(),
@@ -499,7 +499,7 @@ void XmlDocVisitor::operator()(const DocInclude &inc)
     case DocInclude::Snippet:
     case DocInclude::SnippetWithLines:
       m_t << "<programlisting filename=\"" << inc.file() << "\">";
-      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(), 
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(), 
         [this,&inc](OutputCodeList &ci)
         { 
           CodeFragmentManager::instance().parseCodeFragment(m_ci,

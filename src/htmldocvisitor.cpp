@@ -546,7 +546,7 @@ void HtmlDocVisitor::operator()(const DocVerbatim &s)
   {
     case DocVerbatim::Code:
       forceEndParagraph(s);
-      presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.godboltOptions(),
+      presentDocInclude(m_t, m_ci, s.text(), m_langExt, s.compilerExplorerOptions(),
                         [&langExt, &lang, &s, this](OutputCodeList &ci) {
                           getCodeParser(lang).parseCode(ci,
                                                         s.context(),
@@ -699,7 +699,7 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
   {
     case DocInclude::Include:
       forceEndParagraph(inc);
-      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(),
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
                       [langExt, &inc, this](OutputCodeList &ci) {
                         getCodeParser(inc.extension()).parseCode(ci, inc.context(),
                                       inc.text(), 
@@ -717,7 +717,7 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
     case DocInclude::IncWithLines:
       {
          forceEndParagraph(inc);
-         presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(),
+         presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
                       [langExt, &inc, this](OutputCodeList &ci) {
                         FileInfo cfi(inc.file().str());
                         auto     fd = createFileDef(cfi.dirPath(), cfi.fileName());
@@ -760,7 +760,7 @@ void HtmlDocVisitor::operator()(const DocInclude &inc)
     case DocInclude::Snippet:
     case DocInclude::SnippetWithLines:
       forceEndParagraph(inc);
-      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.godboltOptions(),
+      presentDocInclude(m_t, m_ci, inc.text(), inc.extension(), inc.compilerExplorerOptions(),
                         [this, &inc](OutputCodeList &ci) {
                           CodeFragmentManager::instance().parseCodeFragment(ci,
                                                                             inc.file(),

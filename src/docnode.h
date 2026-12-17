@@ -380,7 +380,7 @@ class DocVerbatim final : public DocNode
     DocVerbatim(DocParser *parser,DocNodeVariant *parent,const DString &context,
                 const DString &text, Type t,bool isExample,
                 const DString &exampleFile,bool isBlock=false,const DString &lang=DString(),
-                const CompilerExplorer::Options& godboltOptions = {});
+                const CompilerExplorer::Options &compilerExplorerOptions = {});
     Type type() const            { return p->type; }
     DString text() const         { return p->text; }
     DString context() const      { return p->context; }
@@ -398,8 +398,8 @@ class DocVerbatim final : public DocNode
     DocNodeList &children()      { return p->children; }
     DString srcFile() const      { return p->srcFile; }
     int srcLine() const          { return p->srcLine; }
-    CompilerExplorer::Options godboltOptions() const 
-                                 { return p->godboltOptions; }
+    CompilerExplorer::Options compilerExplorerOptions() const 
+                                 { return p->compilerExplorerOptions; }
     void setText(const DString &t)    { p->text=t;   }
     void setWidth(const DString &w)   { p->width=w;  }
     void setHeight(const DString &h)  { p->height=h; }
@@ -412,10 +412,10 @@ class DocVerbatim final : public DocNode
     {
       Private(const DString &context_,const DString &text_, Type type_, bool isExample_,
               const DString &exampleFile_, const DString &relPath_,const DString &lang_, bool isBlock_,
-              const CompilerExplorer::Options& godboltOptions_)
+              const CompilerExplorer::Options &compilerExplorerOptions_)
          : context(context_),         text(text_),       type(type_),       isExample(isExample_),
           exampleFile(exampleFile_), relPath(relPath_), lang(lang_), isBlock(isBlock_), 
-          godboltOptions(godboltOptions_) {}
+          compilerExplorerOptions(compilerExplorerOptions_) {}
       DString   context;
       DString   text;
       Type      type = Code;
@@ -431,7 +431,7 @@ class DocVerbatim final : public DocNode
       DocNodeList children;
       DString   srcFile;
       int       srcLine = -1;
-      CompilerExplorer::Options godboltOptions;
+      CompilerExplorer::Options compilerExplorerOptions;
     };
     std::unique_ptr<Private> p;
 };
@@ -465,7 +465,7 @@ class DocInclude final : public DocNode
     DString exampleFile() const { return m_exampleFile; }
     bool isBlock() const        { return m_isBlock; }
     bool trimLeft() const       { return m_trimLeft; }
-    CompilerExplorer::Options godboltOptions() const
+    CompilerExplorer::Options compilerExplorerOptions() const
                                 { return m_compilerExplorer; }
     void parse();
 
