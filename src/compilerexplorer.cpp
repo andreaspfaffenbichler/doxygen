@@ -358,7 +358,6 @@ std::string buildEmbedUrlFromClientState(const json &clientState)
 
   glState["hideEditorToolbars"] = true;
 
-  // Äußere Rison-Klammern '(' und ')' für das Root-Objekt entfernen
   std::string risonBody         = toRison(glState);
   if (risonBody.size() >= 2 && risonBody.front() == '(' && risonBody.back() == ')')
   {
@@ -413,12 +412,10 @@ DString CompilerExplorer::linkIFrame(const DString &godboltClientStateTemplateNa
 
 namespace
 {
+
 static const std::string iframe = "iframe";
 static const std::string link   = "link";
-} // namespace
 
-namespace
-{
 Params interpretOne(const std::string &value)
 {
   if (value == iframe)
@@ -428,6 +425,7 @@ Params interpretOne(const std::string &value)
   else
     return { Bridge::link, value };
 }
+
 } // namespace
 
 Options CompilerExplorer::scanOptions(const std::string &input)

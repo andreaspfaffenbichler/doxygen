@@ -36,7 +36,7 @@
 class PageDefImpl final : public DefinitionMixin<PageDef>
 {
   public:
-    PageDefImpl(const DString &f,int l,const DString &n,const DString &d,const DString &t, const DString& compilerExplorer);
+    PageDefImpl(const DString &f,int l,const DString &n,const DString &d,const DString &t, const DString &compilerExplorer);
     ~PageDefImpl() override;
     NON_COPYABLE(PageDefImpl)
 
@@ -88,7 +88,7 @@ class PageDefImpl final : public DefinitionMixin<PageDef>
     DString m_compilerExplorer ;
 };
 
-std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t, const DString& compilerExplorer)
+std::unique_ptr<PageDef> createPageDef(const DString &f,int l,const DString &n,const DString &d,const DString &t, const DString &compilerExplorer)
 {
   return std::make_unique<PageDefImpl>(f,l,n,d,t, compilerExplorer);
 }

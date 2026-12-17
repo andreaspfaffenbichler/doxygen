@@ -448,7 +448,7 @@ class DocInclude final : public DocNode
     DocInclude(DocParser *parser,DocNodeVariant *parent,const DString &file,
                const DString &context, Type t, bool stripCodeComments,
                bool isExample,const DString &exampleFile,
-               const DString &blockId, bool isBlock, bool trimLeft, const CompilerExplorer::Options& compilerExplorer = {})
+               const DString &blockId, bool isBlock, bool trimLeft, const CompilerExplorer::Options &compilerExplorer = {})
     : DocNode(parser,parent), m_file(file), m_context(context), m_type(t),
       m_stripCodeComments(stripCodeComments),
       m_isExample(isExample), m_isBlock(isBlock), m_trimLeft(trimLeft),
